@@ -5,7 +5,7 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "galeria-dos-saberes-db"
-database_id = "PREENCHA_COM_O_ID_DO_D1"
+database_id = "32e72ea0-bc7e-4928-b41f-356242e37f84"
 migrations_dir = "migrations"
 
 [[r2_buckets]]
