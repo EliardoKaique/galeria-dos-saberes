@@ -52,3 +52,22 @@
 .slot-qr{display:flex;justify-content:center;padding:10px}.slot-qr img{width:160px;height:160px;object-fit:contain}.slot-qr small{display:none}
 
 .copyright{margin-top:14px;font-size:12px;opacity:.9}.creator{margin-top:6px;font-size:13px}.creator a{font-weight:700;text-decoration:underline;color:inherit}.institutional-note{display:block;margin-top:8px;opacity:.72;font-size:10px;line-height:1.5}
+
+
+/* Padronização das fotografias sem cortar ou distorcer o conteúdo */
+.cover{height:auto;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f0f4f0}
+.cover img{width:100%;height:100%;object-fit:contain;display:block}
+.cover-empty{width:100%;min-height:100%;aspect-ratio:16/10}
+.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:28px 0}
+.photo-frame{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:340px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:13px;background:#f0f3f0;overflow:hidden;cursor:zoom-in}
+.photo-frame img{display:block;width:100%;height:100%;object-fit:contain;max-width:100%;max-height:100%}
+.photo-frame span{position:absolute;right:10px;bottom:10px;padding:6px 10px;border-radius:20px;background:#10251acc;color:white;font-size:10px;opacity:0;transition:opacity .2s}
+.photo-frame:hover span,.photo-frame:focus-visible span{opacity:1}
+.image-lightbox{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:55px 24px 24px;background:#07140fee;cursor:zoom-out}
+.image-lightbox img{display:block;max-width:min(94vw,1400px);max-height:82vh;width:auto;height:auto;object-fit:contain;border-radius:8px}
+.image-lightbox>span{color:#fff;font-size:12px;text-align:center}
+.lightbox-close{position:absolute;top:14px;right:20px;width:44px;height:44px;border:0;border-radius:50%;background:#ffffff20;color:#fff;font-size:32px;line-height:1;cursor:pointer}
+.admin-images img,.image-previews img,.slot-work-image{object-fit:contain;background:#f0f3f0}
+.admin-images img{height:100px}
+.slot-work-image{width:100%;height:180px}
+@media(max-width:600px){.photos{grid-template-columns:1fr;gap:12px}.photo-frame{height:280px}.image-lightbox{padding:55px 12px 18px}.image-lightbox img{max-width:96vw;max-height:82vh}}
