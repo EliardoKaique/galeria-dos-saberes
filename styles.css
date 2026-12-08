@@ -50,3 +50,5 @@
 @media(max-width:600px){.role-actions{flex-direction:column}.role-actions .btn{width:100%}.slot-grid{grid-template-columns:1fr}.teacher-key-panel,.batch-panel{padding:14px}}
 
 .slot-qr{display:flex;justify-content:center;padding:10px}.slot-qr img{width:160px;height:160px;object-fit:contain}.slot-qr small{display:none}
+
+.copyright{margin-top:14px;font-size:12px;opacity:.9}.creator{margin-top:6px;font-size:13px}.creator a{font-weight:700;text-decoration:underline;color:inherit}.institutional-note{display:block;margin-top:8px;opacity:.72;font-size:10px;line-height:1.5}
