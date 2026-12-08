@@ -1,72 +1,123 @@
 # Galeria dos Saberes — IFCE Campus Boa Viagem
 
-Aplicação React + Vite + Supabase para divulgar trabalhos acadêmicos com páginas públicas e QR Codes permanentes.
+Aplicação full-stack para publicação e exposição de trabalhos acadêmicos. Front-end React/Vite hospedado no **Cloudflare Pages**, API nas **Pages Functions** (Cloudflare Workers), banco **Cloudflare D1** e fotografias no **Cloudflare R2**. Não utiliza Firebase nem Supabase.
 
-## O que está implementado
+## Como funciona o QR Code
 
-- Galeria pública com busca por título, estudante, curso e descrição.
-- Formulário responsivo de publicação com validação e upload de até 5 imagens (5 MB por imagem).
-- Persistência de dados no Supabase.
-- Página individual em `/publicacao/<UUID>`.
-- QR Code real para a URL permanente, com opção de baixar/compartilhar.
-- RLS no banco: visitantes podem ler publicações e inserir novas; não há políticas públicas de edição ou exclusão.
-- Layout adaptado para celular.
+1. O visitante clica em **Publicar um trabalho** e cria um espaço exclusivo.
+2. O servidor gera um token aleatório e um endereço permanente `/enviar/TOKEN`.
+3. O QR Code é criado no navegador com a biblioteca `qrcode` e aponta para esse endereço.
+4. O estudante escaneia, preenche os dados e envia até 6 fotografias.
+5. A publicação fica pendente e só aparece na galeria após aprovação no painel `/admin`.
+6. A página publicada também oferece QR Code próprio, download, compartilhamento e impressão.
 
-## 1. Criar e configurar o Supabase
+## Requisitos
 
-1. Crie um projeto em https://supabase.com/.
-2. Abra **SQL Editor**, cole e execute todo o conteúdo de `supabase/schema.sql`.
-3. Em **Project Settings → API**, copie a Project URL e a chave `anon`/publishable.
-4. Copie `.env.example` para `.env` e preencha:
+- Node.js 20 ou superior e npm
+- Conta Cloudflare com Pages, Workers/Pages Functions, D1 e R2 habilitados
+- Conta GitHub (opcional, para deploy contínuo)
 
-```env
-VITE_SUPABASE_URL=https://SEU-PROJETO.supabase.co
-VITE_SUPABASE_ANON_KEY=SUA_CHAVE_PUBLICA_ANON
-VITE_SITE_URL=https://seu-dominio.com
-```
-
-A chave pública anon pode ficar no frontend quando as políticas RLS estiverem corretas. **Nunca coloque a chave `service_role` no navegador ou no repositório.**
-
-## 2. Rodar localmente
-
-Requer Node.js 20 ou superior.
+## 1. Instalação
 
 ```bash
 npm install
 npm run dev
 ```
 
-Abra a URL mostrada pelo Vite.
+Para testar API + Pages Functions localmente, use `npx wrangler pages dev dist` depois de gerar o build (ver seção 4).
 
-## 3. Publicar na internet
+## 2. Criar banco D1 e bucket R2
 
-Faça upload deste projeto para um repositório Git e importe-o no Vercel ou Netlify.
-
-- Build command: `npm run build`
-- Output directory: `dist`
-- Configure as três variáveis de ambiente do `.env` no painel da hospedagem.
-- Configure o fallback de SPA para que rotas como `/publicacao/UUID` entreguem `index.html`.
-
-Para Vercel, crie `vercel.json` com:
-
-```json
-{
-  "rewrites": [{"source": "/(.*)", "destination": "/index.html"}]
-}
+```bash
+npx wrangler login
+npx wrangler d1 create galeria-dos-saberes-db
+npx wrangler r2 bucket create galeria-dos-saberes-fotos
 ```
 
-Para Netlify, crie `public/_redirects` contendo:
+Copie o `database_id` retornado e substitua `PREENCHA_COM_O_ID_DO_D1` em `wrangler.toml`. O nome do banco e do bucket deve corresponder ao arquivo de configuração.
 
-```text
-/* /index.html 200
+Aplicar as tabelas no banco remoto:
+
+```bash
+npx wrangler d1 migrations apply galeria-dos-saberes-db --remote
 ```
 
-Depois de publicar, atualize `VITE_SITE_URL` com o domínio definitivo e faça novo deploy. Assim os QR Codes apontam para o endereço público correto.
+Para banco local:
 
-## 4. Identidade visual e logotipo comemorativo
+```bash
+npx wrangler d1 migrations apply galeria-dos-saberes-db --local
+```
 
-O projeto usa uma paleta institucional inspirada em azul, verde-água e amarelo, com assinatura tipográfica provisória “IFCE • Campus Boa Viagem — 10 anos”. Substitua o símbolo provisório em `src/App.jsx` pela logo oficial comemorativa e ajuste as variáveis de cor no início de `src/styles.css` após inserir os arquivos oficiais. A imagem de referência mencionada não veio anexada nesta conversa.
+## 3. Segredos e bindings no Cloudflare Pages
 
-## Segurança e moderação
+O arquivo `wrangler.toml` declara os bindings `DB` e `PHOTOS`. Ao conectar o projeto Pages ao Git, mantenha o arquivo na raiz para que o Wrangler reconheça as configurações.
 
-O banco impede UPDATE e DELETE por visitantes via ausência de políticas dessas operações. Como o formulário é público, qualquer pessoa com acesso ao site pode tentar enviar conteúdo. Antes de uma divulgação institucional ampla, recomenda-se acrescentar moderação por equipe do campus (status pendente/aprovado), CAPTCHA/Turnstile, limites de envio e uma rotina de denúncia. Não publique dados pessoais desnecessários. A política atual aceita novas publicações diretamente como publicadas para cumprir o fluxo público simples.
+No painel Cloudflare: **Workers & Pages → seu projeto Pages → Settings → Variables and Secrets**. Configure, nos ambientes Production e Preview conforme necessário:
+
+- `ADMIN_PASSWORD`: senha forte para acessar `/admin`.
+- `SESSION_SECRET`: segredo aleatório longo para assinar a sessão. Gere com `openssl rand -hex 32`.
+
+Não coloque esses valores no GitHub, no código ou em variáveis `VITE_`.
+
+## 4. Testar localmente
+
+```bash
+npm run build
+npx wrangler pages dev dist
+```
+
+O Pages Dev carrega as Functions da pasta `functions/` e os bindings definidos no `wrangler.toml`. Para testar os segredos localmente, crie `.dev.vars` (não envie ao Git):
+
+```env
+ADMIN_PASSWORD="uma-senha-local-forte"
+SESSION_SECRET="uma-chave-aleatoria-de-64-caracteres-ou-mais"
+```
+
+## 5. Publicar no Cloudflare Pages
+
+### Pela interface (GitHub)
+
+1. Envie todo o conteúdo desta pasta ao repositório `EliardoKaique/galeria-dos-saberes`.
+2. No Cloudflare, abra **Workers & Pages → Create application → Pages → Connect to Git**.
+3. Selecione o repositório `EliardoKaique/galeria-dos-saberes`.
+4. Build command: `npm run build`.
+5. Build output directory: `dist`.
+6. Salve e aguarde o primeiro deploy.
+7. Confirme os bindings D1/R2 e os segredos em Settings.
+
+### Pela linha de comando
+
+```bash
+npm install
+npm run build
+npx wrangler pages deploy dist --project-name galeria-dos-saberes
+```
+
+Se o projeto Pages ainda não existir, crie-o no painel primeiro ou siga o assistente do Wrangler. Depois, associe um domínio personalizado em **Custom domains** (opcional).
+
+## 6. Estrutura do projeto
+
+- `src/`: interface React responsiva e QR Code.
+- `functions/api/[[path]].js`: encaminha rotas `/api/*` ao Worker.
+- `functions/media/[[path]].js`: entrega objetos do R2.
+- `worker/index.js`: API, autenticação administrativa, upload e moderação.
+- `migrations/0001_init.sql`: tabelas D1.
+- `public/`: imagens institucionais fornecidas e redirecionamento SPA.
+- `wrangler.toml`: bindings D1 e R2.
+
+## 7. Painel administrativo
+
+Acesse `https://SEU-SITE.pages.dev/admin`, informe `ADMIN_PASSWORD` e aprove, rejeite, edite ou exclua publicações. A sessão usa cookie HttpOnly, Secure e SameSite=Lax com validade de 8 horas. Use **Sair** para encerrar.
+
+## 8. Limites e segurança
+
+- Até 6 fotografias por envio, JPG/PNG/WEBP, 8 MB cada.
+- Fotografias armazenadas no R2; metadados armazenados no D1.
+- A galeria pública lista somente trabalhos aprovados.
+- O token do QR Code é aleatório e de uso único para envio.
+- Antes de divulgar publicamente, configure Cloudflare Rate Limiting para `POST /api/slots` e `POST /api/submit/*`. Recomenda-se adicionar Turnstile, política de privacidade e autorização de uso de imagem.
+- A senha administrativa deve ser compartilhada apenas com responsáveis autorizados.
+
+## 9. Identidade visual
+
+As imagens institucionais fornecidas estão em `public/ifce-10-anos.webp` e `public/ifce-10-anos-simbolo.webp`. O design usa verde, vermelho, branco e preto. A composição artística tipográfica da capa é complementar e não redesenha a marca institucional.
