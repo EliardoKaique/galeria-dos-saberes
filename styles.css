@@ -48,3 +48,5 @@
 .slot-card .qrbox code{max-width:100%;overflow-wrap:anywhere}
 .slot-card>small{display:block;color:var(--muted);font-size:11px}
 @media(max-width:600px){.role-actions{flex-direction:column}.role-actions .btn{width:100%}.slot-grid{grid-template-columns:1fr}.teacher-key-panel,.batch-panel{padding:14px}}
+
+.slot-qr{display:flex;justify-content:center;padding:10px}.slot-qr img{width:160px;height:160px;object-fit:contain}.slot-qr small{display:none}
