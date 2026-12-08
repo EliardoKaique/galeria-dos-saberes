@@ -35,3 +35,16 @@
 /* Cartão da galeria: somente o QR Code como acesso à publicação */
 .pub-bottom-qr{justify-content:flex-end}
 .pub-bottom-qr .pub-qr{margin-left:auto}
+
+/* Áreas separadas para estudantes e professores */
+.role-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.teacher-key-panel,.batch-panel{margin:22px 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.teacher-key-panel>p{font-size:13px;color:var(--muted);line-height:1.6}
+.batch-panel .admin-toolbar p{font-size:12px;color:var(--muted);margin:6px 0 0}
+.slot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.slot-card{min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fbfdfb;text-align:center}
+.slot-card>.qrbox{margin:12px auto;padding:12px;max-width:100%}
+.slot-card .qrbox>img{width:155px;height:155px}
+.slot-card .qrbox code{max-width:100%;overflow-wrap:anywhere}
+.slot-card>small{display:block;color:var(--muted);font-size:11px}
+@media(max-width:600px){.role-actions{flex-direction:column}.role-actions .btn{width:100%}.slot-grid{grid-template-columns:1fr}.teacher-key-panel,.batch-panel{padding:14px}}
